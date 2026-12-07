@@ -35,6 +35,13 @@ position: absolute;
 display: block;
 }
 
+#seasons
+{
+z-index: 2;
+position: absolute;
+display: block;
+}
+
 #sun, #moon, #cd, #sixty, #thirty, #fifteen, #am, #pm, #mn
 {
 z-index: 3;
@@ -178,6 +185,84 @@ function getSunTimes(latitude, longitude, date = new Date()) {
 
 let locationCoordinates = null;
 let lastAstroRefreshPeriod = "";
+let lastSeasonRefreshPeriod = "";
+let lastSeasonCycleYear = null;
+
+const SEASON_BOUNDARY_FORMULAS = [
+    [2451623.80984, 365242.37404, 0.05169, -0.00411, -0.00057],
+    [2451716.56767, 365241.62603, 0.00325, 0.00888, -0.00030],
+    [2451810.21715, 365242.01767, -0.11575, 0.00337, 0.00078],
+    [2451900.05952, 365242.74049, -0.06223, -0.00823, 0.00032]
+];
+const SEASON_RING_RADIUS = 402;
+
+function getSeasonBoundaries(year) {
+    const yearOffset = (year - 2000) / 1000;
+    return SEASON_BOUNDARY_FORMULAS.map(([base, rate, quadratic, cubic, quartic]) => {
+        const julianDay = base + rate * yearOffset + quadratic * yearOffset ** 2 +
+            cubic * yearOffset ** 3 + quartic * yearOffset ** 4;
+        return new Date((julianDay - 2440587.5) * MILLISECONDS_PER_DAY);
+    });
+}
+
+function updateSeasonRing(now = new Date()) {
+    let cycleYear = now.getFullYear();
+    let boundaries = getSeasonBoundaries(cycleYear);
+    if (now < boundaries[0]) {
+        cycleYear--;
+        boundaries = getSeasonBoundaries(cycleYear);
+    }
+
+    const cycleStart = boundaries[0];
+    const cycleEnd = getSeasonBoundaries(cycleYear + 1)[0];
+    const seasonNames = ["Spring", "Summer", "Fall", "Winter"];
+    const seasonStarts = [...boundaries, cycleEnd];
+    const totalDuration = cycleEnd.getTime() - cycleStart.getTime();
+
+    if (lastSeasonCycleYear !== cycleYear) {
+        const center = 512;
+        const radius = SEASON_RING_RADIUS;
+
+        function polarToCartesian(angle) {
+            const radians = (angle - 90) * Math.PI / 180;
+            return {
+                x: center + radius * Math.cos(radians),
+                y: center + radius * Math.sin(radians)
+            };
+        }
+
+        for (let index = 0; index < seasonNames.length; index++) {
+            const startAngle = (seasonStarts[index].getTime() - cycleStart.getTime()) /
+                totalDuration * 360;
+            const endAngle = (seasonStarts[index + 1].getTime() - cycleStart.getTime()) /
+                totalDuration * 360;
+            const start = polarToCartesian(startAngle);
+            const end = polarToCartesian(endAngle);
+            const path = document.getElementById(`season${seasonNames[index]}`);
+            path.setAttribute("d",
+                `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${endAngle - startAngle > 180 ? 1 : 0} 1 ${end.x} ${end.y}`
+            );
+        }
+        lastSeasonCycleYear = cycleYear;
+    }
+
+    const elapsed = now.getTime() - cycleStart.getTime();
+    const angle = elapsed / totalDuration * 360;
+    const markerRadians = (angle - 90) * Math.PI / 180;
+    const marker = document.getElementById("seasonMarker");
+    marker.setAttribute("cx", String(512 + SEASON_RING_RADIUS * Math.cos(markerRadians)));
+    marker.setAttribute("cy", String(512 + SEASON_RING_RADIUS * Math.sin(markerRadians)));
+
+    let seasonIndex = seasonStarts.findIndex((start, index) =>
+        index < seasonNames.length && now >= start && now < seasonStarts[index + 1]
+    );
+    if (seasonIndex === -1) {
+        seasonIndex = seasonNames.length - 1;
+    }
+    const seasonProgress = (now.getTime() - seasonStarts[seasonIndex].getTime()) /
+        (seasonStarts[seasonIndex + 1].getTime() - seasonStarts[seasonIndex].getTime());
+    marker.setAttribute("title", `${seasonNames[seasonIndex]}: ${Math.floor(seasonProgress * 100)}%`);
+}
 
 function setSunArcStatus(message) {
     const button = document.getElementById("toggle_arc");
@@ -280,6 +365,12 @@ function updateClock(now = new Date()) {
         if (locationCoordinates) {
             updateSunTimes(now);
         }
+    }
+
+    const seasonRefreshPeriod = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${Math.floor(now.getHours() / 12)}`;
+    if (seasonRefreshPeriod !== lastSeasonRefreshPeriod) {
+        lastSeasonRefreshPeriod = seasonRefreshPeriod;
+        updateSeasonRing(now);
     }
 }
 
@@ -396,6 +487,10 @@ function cd_toggle() { toggleLayer("cd", "cd_button"); }
 function moon_toggle() { toggleLayer("moon", "moon_button"); }
 function sun_toggle() { toggleLayer("sun", "sun_button"); }
 function arc_toggle() { toggleLayer("arc", "arc_button"); }
+function toggle_seasons() {
+    const seasons = document.getElementById("seasons");
+    seasons.style.display = seasons.style.display === "none" ? "block" : "none";
+}
 
 async function tfs() {
     try {
@@ -514,6 +609,7 @@ sun.style.fill='black', sun_rc.style.background=sun.style.fill
 ">☺</button>
 
 <button type="button" id="toggle_arc" title="Toggle Sunrise & Sunset Arc" onclick="toggle_arc()">☼</button>
+<button type="button" id="toggle_seasons" title="Toggle Seasonal Ring" onclick="toggle_seasons()">◌</button>
 
 <button type="button" id="tfs" title="Toggle Full Screen" onclick="tfs()">
 <svg style="width: calc(100vmin / 30); height: calc(100vmin / 30);" viewBox="0 0 32 32" y="0px" x="0px">
@@ -4415,6 +4511,14 @@ PM
   <path id="sunArc" fill="none" stroke="gold" stroke-width="3"/>
 </svg>
 
+<svg id="seasons" width="100%" height="100%" viewBox="0 0 1024 1024">
+  <path id="seasonSpring" fill="none" stroke="#00c853" stroke-width="3" stroke-linecap="butt" style="filter: drop-shadow(0 0 8px #00c853)"/>
+  <path id="seasonSummer" fill="none" stroke="#ff3030" stroke-width="3" stroke-linecap="butt" style="filter: drop-shadow(0 0 8px #ff3030)"/>
+  <path id="seasonFall" fill="none" stroke="#ffad33" stroke-width="3" stroke-linecap="butt" style="filter: drop-shadow(0 0 8px #ffad33)"/>
+  <path id="seasonWinter" fill="none" stroke="#72d5ff" stroke-width="3" stroke-linecap="butt" style="filter: drop-shadow(0 0 8px #72d5ff)"/>
+  <circle id="seasonMarker" r="5" fill="white" style="filter: drop-shadow(0 0 8px white)"/>
+</svg>
+
 <svg id="hand" style="opacity: 0.8; fill: rgb(255, 0, 0)" width="100%" height="100%" viewBox="0 0 1024 1024">
   <path id="hand1" display="inline" d="m520 489.37v-313.37l-8-8-8 8v313.37c-9.32 3.295-16 12.18-16 22.629 0 13.255 10.745 24 24 24s24-10.745 24-24c0-10.45-6.68-19.33-16-22.63zm-8 30.63c-4.418 0-8-3.582-8-8s3.582-8 8-8 8 3.582 8 8c0 4.42-3.58 8-8 8z" transform="rotate(223.796 512 512)"/>
   <path id="hand2" display="none" d="m521.98 490.18l-1.98-184.18s16-4 16-22c0-16-16-26-18-52-1.236-16.077-2-60-2-60s0-4-4-4-4 4-4 4-0.771 44.027-2 60c-2 26-18 36-18 52 0 18 16 22 16 22l-1.98 184.18c-8.27 3.79-14.02 12.13-14.02 21.82-0.001 13.255 10.744 24 24 24 13.255 0 24-10.745 23.999-24 0-9.69-5.75-18.03-14.02-21.82zm-9.98 29.82c-4.418 0-8-3.582-8-8s3.582-8 8-8 8 3.582 8 8c0 4.42-3.58 8-8 8z" transform="rotate(223.796 512 512)"/>
@@ -4472,8 +4576,9 @@ PM
 
 Change Log (changes listed in order of significance):
 
-VERSION 028 · 2026-11-24,25,26 12-05
+VERSION 028 · 2026-11-24,25,26 12-05, 07
 
+Introduced epic new feature: season ring.
 added new hand asset "grim"
 added typeface selector for digital display
 changed update frequency of sun arc & moon phase to every 6 hours
