@@ -205,6 +205,41 @@ function getSeasonBoundaries(year) {
     });
 }
 
+function getSolarLongitude(date) {
+    const julianDay = date.getTime() / MILLISECONDS_PER_DAY + 2440587.5;
+    const julianCentury = (julianDay - 2451545) / 36525;
+    const meanLongitude = (280.46646 + julianCentury *
+        (36000.76983 + julianCentury * 0.0003032) + 360) % 360;
+    const meanAnomaly = (357.52911 + julianCentury *
+        (35999.05029 - 0.0001537 * julianCentury)) * Math.PI / 180;
+    const equationOfCenter =
+        (1.914602 - julianCentury * (0.004817 + 0.000014 * julianCentury)) * Math.sin(meanAnomaly) +
+        (0.019993 - 0.000101 * julianCentury) * Math.sin(2 * meanAnomaly) +
+        0.000289 * Math.sin(3 * meanAnomaly);
+    const omega = (125.04 - 1934.136 * julianCentury) * Math.PI / 180;
+    const apparentLongitude = meanLongitude + equationOfCenter - 0.00569 -
+        0.00478 * Math.sin(omega);
+    return (apparentLongitude + 360) % 360;
+}
+
+function getCrossQuarterDate(start, end, startLongitude, targetLongitude) {
+    let lowerBound = start.getTime() + 20 * MILLISECONDS_PER_DAY;
+    let upperBound = end.getTime() - 20 * MILLISECONDS_PER_DAY;
+    const targetOffset = targetLongitude - startLongitude;
+
+    while (upperBound - lowerBound > 1) {
+        const midpoint = Math.floor((lowerBound + upperBound) / 2);
+        const longitudeOffset = (getSolarLongitude(new Date(midpoint)) - startLongitude + 360) % 360;
+        if (longitudeOffset < targetOffset) {
+            lowerBound = midpoint;
+        } else {
+            upperBound = midpoint;
+        }
+    }
+
+    return new Date(upperBound);
+}
+
 function updateSeasonRing(now = new Date()) {
     let cycleYear = now.getFullYear();
     let boundaries = getSeasonBoundaries(cycleYear);
@@ -216,6 +251,8 @@ function updateSeasonRing(now = new Date()) {
     const cycleStart = boundaries[0];
     const cycleEnd = getSeasonBoundaries(cycleYear + 1)[0];
     const seasonNames = ["Spring", "Summer", "Fall", "Winter"];
+    const boundaryNames = ["Spring Equinox", "Summer Solstice", "Fall Equinox", "Winter Solstice"];
+    const crossQuarterNames = ["Beltane", "Lughnasadh", "Samhain", "Imbolc"];
     const seasonStarts = [...boundaries, cycleEnd];
     const totalDuration = cycleEnd.getTime() - cycleStart.getTime();
 
@@ -242,6 +279,29 @@ function updateSeasonRing(now = new Date()) {
             path.setAttribute("d",
                 `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${endAngle - startAngle > 180 ? 1 : 0} 1 ${end.x} ${end.y}`
             );
+            const boundaryMarker = document.getElementById(`seasonBoundary${seasonNames[index]}`);
+            boundaryMarker.setAttribute("cx", String(start.x));
+            boundaryMarker.setAttribute("cy", String(start.y));
+            const color = path.getAttribute("stroke");
+            boundaryMarker.setAttribute("fill", color);
+            boundaryMarker.style.filter = `drop-shadow(0 0 6px ${color})`;
+            boundaryMarker.setAttribute("title", boundaryNames[index]);
+
+            const crossQuarterDate = getCrossQuarterDate(
+                seasonStarts[index],
+                seasonStarts[index + 1],
+                index * 90,
+                (index + 0.5) * 90
+            );
+            const crossQuarterAngle = (crossQuarterDate.getTime() - cycleStart.getTime()) /
+                totalDuration * 360;
+            const crossQuarterPosition = polarToCartesian(crossQuarterAngle);
+            const crossQuarterMarker = document.getElementById(`seasonCrossQuarter${crossQuarterNames[index]}`);
+            crossQuarterMarker.setAttribute("cx", String(crossQuarterPosition.x));
+            crossQuarterMarker.setAttribute("cy", String(crossQuarterPosition.y));
+            crossQuarterMarker.setAttribute("fill", color);
+            crossQuarterMarker.style.filter = `drop-shadow(0 0 6px ${color})`;
+            crossQuarterMarker.setAttribute("title", crossQuarterNames[index]);
         }
         lastSeasonCycleYear = cycleYear;
     }
@@ -4516,6 +4576,14 @@ PM
   <path id="seasonSummer" fill="none" stroke="#ff3030" stroke-width="3" stroke-linecap="butt" style="filter: drop-shadow(0 0 8px #ff3030)"/>
   <path id="seasonFall" fill="none" stroke="#ffad33" stroke-width="3" stroke-linecap="butt" style="filter: drop-shadow(0 0 8px #ffad33)"/>
   <path id="seasonWinter" fill="none" stroke="#72d5ff" stroke-width="3" stroke-linecap="butt" style="filter: drop-shadow(0 0 8px #72d5ff)"/>
+  <circle id="seasonBoundarySpring" r="3.75"/>
+  <circle id="seasonBoundarySummer" r="3.75"/>
+  <circle id="seasonBoundaryFall" r="3.75"/>
+  <circle id="seasonBoundaryWinter" r="3.75"/>
+  <circle id="seasonCrossQuarterBeltane" r="3.75"/>
+  <circle id="seasonCrossQuarterLughnasadh" r="3.75"/>
+  <circle id="seasonCrossQuarterSamhain" r="3.75"/>
+  <circle id="seasonCrossQuarterImbolc" r="3.75"/>
   <circle id="seasonMarker" r="5" fill="white" style="filter: drop-shadow(0 0 8px white)"/>
 </svg>
 
@@ -4576,8 +4644,10 @@ PM
 
 Change Log (changes listed in order of significance):
 
-VERSION 028 · 2026-11-24,25,26 12-05, 07
+VERSION 028 · 2026-11-24,25,26 12-05,07,09
 
+Had Copilot Fusion add solstic & equinox markers to the season ring.
+Added astronomical cross-quarter markers for Imbolc, Beltane, Lughnasadh & Samhain.
 Introduced epic new feature: season ring.
 added new hand asset "grim"
 added typeface selector for digital display
