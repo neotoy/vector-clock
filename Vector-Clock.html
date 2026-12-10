@@ -758,6 +758,37 @@ function toggleLayer(elementId, buttonId) {
     button.style.background = isVisible ? "" : "black";
 }
 
+let wallEnabled = true;
+let wallColor;
+
+function setWallColor(color) {
+    wallColor = color;
+    if (wallEnabled) {
+        document.body.style.backgroundColor = color;
+    }
+    document.getElementById("background_rc").style.background = color;
+}
+
+function wall_toggle() {
+    const button = document.getElementById("wall_button");
+    wallEnabled = !wallEnabled;
+    if (wallEnabled) {
+        document.body.style.backgroundColor = wallColor;
+    } else {
+        wallColor = document.body.style.backgroundColor;
+        document.body.style.backgroundColor = "transparent";
+    }
+    button.style.background = wallEnabled ? "black" : "";
+}
+
+function hand_toggle() {
+    const hand = document.getElementById("hand");
+    const button = document.getElementById("hand_button");
+    const isVisible = hand.style.display !== "none";
+    hand.style.display = isVisible ? "none" : "block";
+    button.style.background = isVisible ? "" : "black";
+}
+
 function face_toggle() { toggleLayer("face", "face_button"); }
 function dat_toggle() { toggleLayer("dat", "dat_button"); }
 function mn_toggle() { toggleLayer("mn", "mn_button"); }
@@ -841,7 +872,7 @@ window.addEventListener("load", () => {
 <b>Global..</b>
 <button type="button" id="rac" title="Randomize All Colors" onclick="
 
-document.body.style.backgroundColor=rc(), background_rc.style.background=document.body.style.backgroundColor,
+setWallColor(rc()),
 hand.style.fill=rc(), hand_rc.style.background=hand.style.fill,
 face.style.fill=rc(), face_rc.style.background=face.style.fill,
 dat.style.color=rc(), dat_rc.style.background=dat.style.color,
@@ -859,7 +890,7 @@ sun.style.fill=rc(), sun_rc.style.background=sun.style.fill
 
 <button type="button" id="wob" title="White on Black" onclick="
 
-document.body.style.backgroundColor='black', background_rc.style.background=document.body.style.backgroundColor,
+setWallColor('black'),
 hand.style.fill='white', hand_rc.style.background=hand.style.fill,
 face.style.fill='black', face_rc.style.background=face.style.fill,
 dat.style.color='white', dat_rc.style.background=dat.style.color,
@@ -877,7 +908,7 @@ sun.style.fill='white', sun_rc.style.background=sun.style.fill
 
 <button type="button" id="bow" title="Black on White" onclick="
 
-document.body.style.backgroundColor='white', background_rc.style.background=document.body.style.backgroundColor,
+setWallColor('white'),
 hand.style.fill='black', hand_rc.style.background=hand.style.fill,
 face.style.fill='white', face_rc.style.background=face.style.fill,
 dat.style.color='black', dat_rc.style.background=dat.style.color,
@@ -916,15 +947,21 @@ sun.style.fill='black', sun_rc.style.background=sun.style.fill
 
 <b>Wall....</b>
 
-<button type="button" id="background_rc" onclick="document.body.style.backgroundColor=rc(), background_rc.style.background=document.body.style.backgroundColor">🎲</button>
+<button type="button" id="wall_button" title="Toggle Wall" onclick="wall_toggle()" style="background: black;">&nbsp;&nbsp;</button>
 
-<button type="button" id="background_black" title="Black" onclick="document.body.style.backgroundColor='rgb(0, 0, 0)'">▓</button>
-<button type="button" id="background_gray" title="Gray" onclick="document.body.style.backgroundColor='rgb(128, 128, 128)'">▒</button>
-<button type="button" id="background_white" title="White" onclick="document.body.style.backgroundColor='rgb(255, 255, 255)'">░</button>
+<button type="button" id="background_rc" onclick="setWallColor(rc())">🎲</button>
+
+<button type="button" id="background_black" title="Black" onclick="setWallColor('rgb(0, 0, 0)')">▓</button>
+<button type="button" id="background_gray" title="Gray" onclick="setWallColor('rgb(128, 128, 128)')">▒</button>
+<button type="button" id="background_white" title="White" onclick="setWallColor('rgb(255, 255, 255)')">░</button>
 
 <br>
 
 <b>Hand....</b>
+
+<button type="button" id="hand_button" title="Toggle Hand" onclick="hand_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+
+<button type="button" id="hand_rc" onclick="hand.style.fill=rc(), hand_rc.style.background=hand.style.fill">🎲</button>
 
 <select id="hand_style" onchange="hand_theme()">
 <option selected="selected" value="">Style</option>
@@ -956,8 +993,6 @@ sun.style.fill='black', sun_rc.style.background=sun.style.fill
 <option value="0.1">090%</option>
 <option value="0.0">100%</option>
 </select>
-
-<button type="button" id="hand_rc" onclick="hand.style.fill=rc(), hand_rc.style.background=hand.style.fill">🎲</button>
 
 <br>
 
@@ -995,6 +1030,8 @@ sun.style.fill='black', sun_rc.style.background=sun.style.fill
 
 <button type="button" id="mn_button" onclick="mn_toggle()" style="background: black;">&nbsp;&nbsp;</button>
 
+<button type="button" id="mn_rc" onclick="mn.style.fill=rc(), mn_rc.style.background=mn.style.fill">🎲</button>
+
 <select id="mn_style" onchange="mn_theme()">
 <option selected="selected" value="">Style</option>
 <option value="mn1">modern</option>
@@ -1004,13 +1041,13 @@ sun.style.fill='black', sun_rc.style.background=sun.style.fill
 <option value="mn5">babylonian</option>
 </select>
 
-<button type="button" id="mn_rc" onclick="mn.style.fill=rc(), mn_rc.style.background=mn.style.fill">🎲</button>
-
 <br>
 
 <b>AM......</b>
 
 <button type="button" id="am_button" onclick="am_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+
+<button type="button" id="am_rc" onclick="am.style.fill=rc(), am_rc.style.background=am.style.fill">🎲</button>
 
 AM
 
@@ -1030,13 +1067,13 @@ AM
 <option value="am10">LCD</option>
 </select>
 
-<button type="button" id="am_rc" onclick="am.style.fill=rc(), am_rc.style.background=am.style.fill">🎲</button>
-
 <br>
 
 <b>PM......</b>
 
 <button type="button" id="pm_button" onclick="pm_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+
+<button type="button" id="pm_rc" onclick="pm.style.fill=rc(), pm_rc.style.background=pm.style.fill">🎲</button>
 
 PM
 
@@ -1057,13 +1094,13 @@ PM
 <option value="pm10a">LCD 24</option>
 </select>
 
-<button type="button" id="pm_rc" onclick="pm.style.fill=rc(), pm_rc.style.background=pm.style.fill">🎲</button>
-
 <br>
 
 <b>60M.....</b>
 
 <button type="button" id="sixty_button" onclick="sixty_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+
+<button type="button" id="sixty_rc" onclick="sixty.style.fill=rc(), sixty_rc.style.background=sixty.style.fill">🎲</button>
 
 <select id="sixty_style" onchange="sixty_theme()">
 <option selected="selected" value="">Style</option>
@@ -1076,13 +1113,13 @@ PM
 <option value="sixty7">Mickey</option>
 </select>
 
-<button type="button" id="sixty_rc" onclick="sixty.style.fill=rc(), sixty_rc.style.background=sixty.style.fill">🎲</button>
-
 <br>
 
 <b>30M.....</b>
 
 <button type="button" id="thirty_button" onclick="thirty_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+
+<button type="button" id="thirty_rc" onclick="thirty.style.fill=rc(), thirty_rc.style.background=thirty.style.fill">🎲</button>
 
 <select id="thirty_style" onchange="thirty_theme()">
 <option selected="selected" value="">Style</option>
@@ -1095,13 +1132,13 @@ PM
 <option value="thirty7">Mickey</option>
 </select>
 
-<button type="button" id="thirty_rc" onclick="thirty.style.fill=rc(), thirty_rc.style.background=thirty.style.fill">🎲</button>
-
 <br>
 
 <b>15M.....</b>
 
 <button type="button" id="fifteen_button" onclick="fifteen_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+
+<button type="button" id="fifteen_rc" onclick="fifteen.style.fill=rc(), fifteen_rc.style.background=fifteen.style.fill">🎲</button>
 
 <select id="fifteen_style" onchange="fifteen_theme()">
 <option selected="selected" value="">Style</option>
@@ -1113,8 +1150,6 @@ PM
 <option value="fifteen6">LCD</option>
 <option value="fifteen7">Mickey</option>
 </select>
-
-<button type="button" id="fifteen_rc" onclick="fifteen.style.fill=rc(), fifteen_rc.style.background=fifteen.style.fill">🎲</button>
 
 <br>
 
