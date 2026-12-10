@@ -904,7 +904,7 @@ cd.style.fill='black', cd_rc.style.background=cd.style.fill,
 moon.style.fill='white', moon_rc.style.background=moon.style.fill,
 sun.style.fill='white', sun_rc.style.background=sun.style.fill
 
-">☻</button>
+">&nbsp;☻</button>
 
 <button type="button" id="bow" title="Black on White" onclick="
 
@@ -922,10 +922,10 @@ cd.style.fill='white', cd_rc.style.background=cd.style.fill,
 moon.style.fill='black', moon_rc.style.background=moon.style.fill,
 sun.style.fill='black', sun_rc.style.background=sun.style.fill
 
-">☺</button>
+">&nbsp;☺</button>
 
-<button type="button" id="toggle_arc" title="Toggle Sunrise & Sunset Arc" onclick="toggle_arc()">☼</button>
-<button type="button" id="toggle_seasons" title="Toggle Seasonal Ring" onclick="toggle_seasons()">◌</button>
+<button type="button" id="toggle_arc" title="Toggle Sunrise & Sunset Arc" onclick="toggle_arc()">&nbsp;☼</button>
+<button type="button" id="toggle_seasons" title="Toggle Seasonal Ring" onclick="toggle_seasons()">&nbsp;◌</button>
 
 <button type="button" id="tfs" title="Toggle Full Screen" onclick="tfs()">
 <svg style="width: calc(100vmin / 30); height: calc(100vmin / 30);" viewBox="0 0 32 32" y="0px" x="0px">
@@ -951,9 +951,43 @@ sun.style.fill='black', sun_rc.style.background=sun.style.fill
 
 <button type="button" id="background_rc" onclick="setWallColor(rc())">🎲</button>
 
-<button type="button" id="background_black" title="Black" onclick="setWallColor('rgb(0, 0, 0)')">▓</button>
-<button type="button" id="background_gray" title="Gray" onclick="setWallColor('rgb(128, 128, 128)')">▒</button>
-<button type="button" id="background_white" title="White" onclick="setWallColor('rgb(255, 255, 255)')">░</button>
+<button type="button" id="background_black" title="Black" onclick="setWallColor('rgb(0, 0, 0)')">&nbsp;▓</button>
+<button type="button" id="background_gray" title="Gray" onclick="setWallColor('rgb(128, 128, 128)')">&nbsp;▒</button>
+<button type="button" id="background_white" title="White" onclick="setWallColor('rgb(255, 255, 255)')">&nbsp;░</button>
+
+<br>
+
+<b>Face....</b>
+
+<button type="button" id="face_button" onclick="face_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+
+<button type="button" id="face_rc" onclick="face.style.fill=rc(), face_rc.style.background=face.style.fill">🎲</button>
+
+<button type="button" id="face_black" title="Black" onclick="face.style.fill='rgb(0, 0, 0)', face_rc.style.background=face.style.fill">&nbsp;▓</button>
+<button type="button" id="face_gray" title="Gray" onclick="face.style.fill='rgb(128, 128, 128)', face_rc.style.background=face.style.fill">&nbsp;▒</button>
+<button type="button" id="face_white" title="White" onclick="face.style.fill='rgb(255, 255, 255)', face_rc.style.background=face.style.fill">&nbsp;░</button>
+
+<br>
+
+<b>Digital.</b>
+
+<button type="button" id="dat_button" onclick="dat_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+
+<button type="button" id="dat_rc" onclick="dat.style.color=rc(), dat_rc.style.background=dat.style.color">🎲</button>
+
+<select id="typeface" onchange="typeface_theme()">
+<option selected="selected" value="">Typeface</option>
+<option value="typeface1">One Mono</option>
+<option value="typeface2">Source Code</option>
+</select>
+
+<button type="button" id="type_black" title="Type Black" onclick="type_black()"><span style="font-weight: 700;">&nbsp;B</span></button>
+
+<button type="button" id="type_bold" title="Type Bold" onclick="type_bold()"><span style="font-weight: 500;">&nbsp;B</span></button>
+
+<button type="button" id="type_regular" title="Type Regular" onclick="type_regular()"><span style="font-weight: 400;">&nbsp;B</span></button>
+
+<button type="button" id="type_light" title="Type Light" onclick="type_light()"><span style="font-weight: 300;">&nbsp;B</span></button>
 
 <br>
 
@@ -996,62 +1030,11 @@ sun.style.fill='black', sun_rc.style.background=sun.style.fill
 
 <br>
 
-<b>Face....</b>
-
-<button type="button" id="face_button" onclick="face_toggle()" style="background: black;">&nbsp;&nbsp;</button>
-
-<button type="button" id="face_rc" onclick="face.style.fill=rc(), face_rc.style.background=face.style.fill">🎲</button>
-
-<br>
-
-<b>Digital.</b>
-
-<button type="button" id="dat_button" onclick="dat_toggle()" style="background: black;">&nbsp;&nbsp;</button>
-
-<button type="button" id="dat_rc" onclick="dat.style.color=rc(), dat_rc.style.background=dat.style.color">🎲</button>
-
-<select id="typeface" onchange="typeface_theme()">
-<option selected="selected" value="">Typeface</option>
-<option value="typeface1">One Mono</option>
-<option value="typeface2">Source Code</option>
-</select>
-
-<button type="button" id="type_black" title="Type Black" onclick="type_black()"><span style="font-weight: 700;">B</span></button>
-
-<button type="button" id="type_bold" title="Type Bold" onclick="type_bold()"><span style="font-weight: 500;">B</span></button>
-
-<button type="button" id="type_regular" title="Type Regular" onclick="type_regular()"><span style="font-weight: 400;">B</span></button>
-
-<button type="button" id="type_light" title="Type Light" onclick="type_light()"><span style="font-weight: 300;">B</span></button>
-
-<br>
-
-<b>24H.....</b>
-
-<button type="button" id="mn_button" onclick="mn_toggle()" style="background: black;">&nbsp;&nbsp;</button>
-
-<button type="button" id="mn_rc" onclick="mn.style.fill=rc(), mn_rc.style.background=mn.style.fill">🎲</button>
-
-<select id="mn_style" onchange="mn_theme()">
-<option selected="selected" value="">Style</option>
-<option value="mn1">modern</option>
-<option value="mn2">classic</option>
-<option value="mn3">block</option>
-<option value="mn4">gothic</option>
-<option value="mn5">babylonian</option>
-</select>
-
-<br>
-
 <b>AM......</b>
 
 <button type="button" id="am_button" onclick="am_toggle()" style="background: black;">&nbsp;&nbsp;</button>
 
 <button type="button" id="am_rc" onclick="am.style.fill=rc(), am_rc.style.background=am.style.fill">🎲</button>
-
-AM
-
-<button type="button" id="am0_button" onclick="am0_toggle()" style="background: black;">&nbsp;&nbsp;</button>
 
 <select id="am_style" onchange="am_theme()">
 <option selected="selected" value="">Style</option>
@@ -1067,6 +1050,10 @@ AM
 <option value="am10">LCD</option>
 </select>
 
+AM
+
+<button type="button" id="am0_button" onclick="am0_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+
 <br>
 
 <b>PM......</b>
@@ -1074,10 +1061,6 @@ AM
 <button type="button" id="pm_button" onclick="pm_toggle()" style="background: black;">&nbsp;&nbsp;</button>
 
 <button type="button" id="pm_rc" onclick="pm.style.fill=rc(), pm_rc.style.background=pm.style.fill">🎲</button>
-
-PM
-
-<button type="button" id="pm0_button" onclick="pm0_toggle()" style="background: black;">&nbsp;&nbsp;</button>
 
 <select id="pm_style" onchange="pm_theme()">
 <option selected="selected" value="">Style</option>
@@ -1093,6 +1076,10 @@ PM
 <option value="pm10">LCD</option>
 <option value="pm10a">LCD 24</option>
 </select>
+
+PM
+
+<button type="button" id="pm0_button" onclick="pm0_toggle()" style="background: black;">&nbsp;&nbsp;</button>
 
 <br>
 
@@ -1153,11 +1140,20 @@ PM
 
 <br>
 
-<b>Axis....</b>
+<b>24H.....</b>
 
-<button type="button" id="cd_button" onclick="cd_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+<button type="button" id="mn_button" onclick="mn_toggle()" style="background: black;">&nbsp;&nbsp;</button>
 
-<button type="button" id="cd_rc" onclick="cd.style.fill=rc(), cd_rc.style.background=cd.style.fill">🎲</button>
+<button type="button" id="mn_rc" onclick="mn.style.fill=rc(), mn_rc.style.background=mn.style.fill">🎲</button>
+
+<select id="mn_style" onchange="mn_theme()">
+<option selected="selected" value="">Style</option>
+<option value="mn1">modern</option>
+<option value="mn2">classic</option>
+<option value="mn3">block</option>
+<option value="mn4">gothic</option>
+<option value="mn5">babylonian</option>
+</select>
 
 <br>
 
@@ -1167,6 +1163,8 @@ PM
 
 <button type="button" id="moon_rc" onclick="moon.style.fill=rc(), moon_rc.style.background=moon.style.fill">🎲</button>
 
+<button type="button" id="moon_white" title="White" onclick="moon.style.fill='white', moon_rc.style.background=moon.style.fill">⟳</button>
+
 <br>
 
 <b>Sun.....</b>
@@ -1174,6 +1172,16 @@ PM
 <button type="button" id="sun_button" onclick="sun_toggle()" style="background: black;">&nbsp;&nbsp;</button>
 
 <button type="button" id="sun_rc" onclick="sun.style.fill=rc(), sun_rc.style.background=sun.style.fill">🎲</button>
+
+<button type="button" id="sun_gold" title="Gold" onclick="sun.style.fill='rgb(255, 215, 0)', sun_rc.style.background=sun.style.fill">⟳</button>
+
+<br>
+
+<b>Axis....</b>
+
+<button type="button" id="cd_button" onclick="cd_toggle()" style="background: black;">&nbsp;&nbsp;</button>
+
+<button type="button" id="cd_rc" onclick="cd.style.fill=rc(), cd_rc.style.background=cd.style.fill">🎲</button>
 
 <hr>
 
